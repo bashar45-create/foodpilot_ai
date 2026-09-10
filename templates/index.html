@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>পারফিউম ইনভেন্টরি</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f5f0eb; padding: 20px; }
+        h1 { text-align: center; color: #4a2c1a; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-left: 5px solid #8b5a3c;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .perfume-name { font-size: 1.3em; font-weight: bold; color: #3d2010; }
+        .perfume-size { background: #e8ddd5; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .stat-item {
+            background: #f9f6f3;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-item .label { font-size: 0.75em; color: #7a5f4b; }
+        .stat-item .value { font-size: 1.3em; font-weight: bold; color: #3d2010; }
+        .stat-item .value.alert { color: #c0392b; }
+        
+        .forms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+        .forms form {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9f6f3;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        .forms input {
+            width: 60px;
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .forms button {
+            background: #8b5a3c;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            white-space: nowrap;
+        }
+        .forms button:hover { background: #6d452d; }
+        .forms button.danger { background: #c0392b; }
+        .forms button.success { background: #27ae60; }
+        .forms button.info { background: #2980b9; }
+        
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .suggestions-box {
+            background: #eaf2f8;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #2980b9;
+        }
+        .suggestions-box ul { padding-left: 20px; }
+        .suggestions-box li { margin: 6px 0; color: #1a3d5c; }
+        
+        @media (max-width: 700px) {
+            .dashboard-row { grid-template-columns: 1fr; }
+            .forms form { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧴 পারফিউম ইনভেন্টরি</h1>
+        
+        <div class="card" style="border-left-color: #2980b9;">
+            <h3 style="margin:0;">📊 ড্যাশবোর্ড সারাংশ</h3>
+            <div id="summary" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:20px;">
+                <span>🔄 লোড হচ্ছে...</span>
+            </div>
+        </div>
+        
+        {% for p in perfumes %}
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <span class="perfume-name">{{ p.name }}</span>
+                    <span class="perfume-size">{{ p.size_ml }}ml</span>
+                </div>
+                <div style="font-size:0.85em; color:#7a5f4b;">
+                    প্রতি বোতলে অয়েল লাগে: {{ p.oil_per_bottle }}ml
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="label">🏷️ স্টিকার বাকি</div>
+                    <div class="value {% if p.sticker_remaining() < p.min_sticker_alert %}alert{% endif %}">
+                        {{ p.sticker_remaining() }}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">🧪 অয়েল বাকি</div>
+                    <div class="value {% if p.oil_remaining_ml() < p.min_oil_alert_ml %}alert{% endif %}">
+                        {{ p.oil_remaining_ml() }}ml
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">🍾 বোতল বাকি</div>
+                    <div class="value">{{ p.bottles_remaining() }}</div>
+                </div>
+                <div class="stat-item" style="background:#e8f0fe;">
+                    <div class="label">✅ বানানো যাবে</div>
+                    <div class="value" style="color:#1a5c8a;">{{ p.can_make_bottles() }} টি</div>
+                </div>
+            </div>
+            
+            <div class="forms">
+                <form method="POST" action="/add_sticker">
+                    <input type="hidden" name="perfume_id" value="{{ p.id }}">
+                    <span>📥 স্টিকার প্রিন্ট:</span>
+                    <input type="number" name="qty" value="10" min="1">
+                    <button class="info" type="submit">যোগ</button>
+                </form>
+                
+                <form method="POST" action="/use_sticker">
+                    <input type="hidden" name="perfume_id" value="{{ p.id }}">
+                    <span>📤 স্টিকার ইউজ:</span>
+                    <input type="number" name="qty" value="1" min="1">
+                    <button class="danger" type="submit">ব্যবহার</button>
+                </form>
+                
+                <form method="POST" action="/add_bottles">
+                    <input type="hidden" name="perfume_id" value="{{ p.id }}">
+                    <span>🆕 বোতল কিনলাম:</span>
+                    <input type="number" name="qty" value="5" min="1">
+                    <button class="info" type="submit">যোগ</button>
+                </form>
+                
+                <form method="POST" action="/add_oil">
+                    <input type="hidden" name="perfume_id" value="{{ p.id }}">
+                    <span>🧪 অয়েল কিনলাম (ml):</span>
+                    <input type="number" name="qty_ml" value="30" min="1" step="0.5">
+                    <button class="info" type="submit">যোগ</button>
+                </form>
+                
+                <form method="POST" action="/make_bottles" style="background:#d5e8d0;">
+                    <input type="hidden" name="perfume_id" value="{{ p.id }}">
+                    <span>🏭 বোতল বানালাম:</span>
+                    <input type="number" name="qty" value="1" min="1">
+                    <button class="success" type="submit">বানাই</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="dashboard-row">
+            <div class="suggestions-box">
+                <h4>⚠️ কম স্টক অ্যালার্ট</h4>
+                <ul id="alert-list">
+                    <li>🔄 লোড হচ্ছে...</li>
+                </ul>
+            </div>
+            <div class="suggestions-box" style="border-left-color: #27ae60;">
+                <h4>🛒 পরবর্তী কী কিনবেন?</h4>
+                <ul id="suggestion-list">
+                    <li>🔄 লোড হচ্ছে...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/dashboard');
+                const data = await res.json();
+                
+                let alertHtml = '';
+                let anyAlert = false;
+                data.forEach(item => {
+                    if (item.sticker_alert) {
+                        alertHtml += `<li>⚠️ ${item.size}ml ${item.name}: স্টিকার কম (বাকি ${item.sticker_left}টা)</li>`;
+                        anyAlert = true;
+                    }
+                    if (item.oil_alert) {
+                        alertHtml += `<li>⚠️ ${item.size}ml ${item.name}: অয়েল কম (বাকি ${item.oil_left_ml}ml)</li>`;
+                        anyAlert = true;
+                    }
+                });
+                if (!anyAlert) alertHtml = '<li>✅ সব স্টকে পর্যাপ্ত আছে!</li>';
+                document.getElementById('alert-list').innerHTML = alertHtml;
+                
+                const res2 = await fetch('/api/next_purchase');
+                const suggestions = await res2.json();
+                let sugHtml = '';
+                if (suggestions.length === 0) {
+                    sugHtml = '<li>✅ সব ঠিক আছে, কিছু কিনতে হবে না!</li>';
+                } else {
+                    suggestions.forEach(s => {
+                        sugHtml += `<li>🛒 ${s}</li>`;
+                    });
+                }
+                document.getElementById('suggestion-list').innerHTML = sugHtml;
+                
+                let totalSticker = 0, totalOil = 0, totalCanMake = 0;
+                data.forEach(item => {
+                    totalSticker += item.sticker_left;
+                    totalOil += item.oil_left_ml;
+                    totalCanMake += item.can_make;
+                });
+                document.getElementById('summary').innerHTML = `
+                    <span>🏷️ মোট স্টিকার বাকি: <strong>${totalSticker}</strong></span>
+                    <span>🧪 মোট অয়েল বাকি: <strong>${totalOil}ml</strong></span>
+                    <span>✅ মোট বানানো যাবে: <strong>${totalCanMake}</strong> টি</span>
+                `;
+            } catch(e) {
+                console.log('API লোড করতে সমস্যা:', e);
+            }
+        }
+        
+        loadDashboard();
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>

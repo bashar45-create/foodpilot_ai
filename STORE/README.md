@@ -41,28 +41,18 @@ Get the project running locally in a few minutes.
 ### 1) Clone the repository
 
 Clone the default branch (currently `main`):
-
-```powershell
-git clone https://github.com/Afran-zero/STORE.git
-cd STORE
 ```
 
-To clone a specific branch (e.g. `kaif`) directly:
 
-```powershell
-git clone -b kaif https://github.com/Afran-zero/STORE.git
-cd STORE
+```
 ```
 
 Or clone `main` and switch later:
 
 ```powershell
-git clone https://github.com/Afran-zero/STORE.git
-cd STORE
-git fetch origin
-git checkout kaif
-```
 
+
+`
 ### 2) Prerequisites
 
 Make sure these are installed:

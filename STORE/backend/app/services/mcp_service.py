@@ -210,7 +210,7 @@ class McpService:
                 }
             )
         return out
-
+#nextdekha lagbe 
     async def list_indexes(self, *, business_id: str, collection: str) -> list[dict[str, Any]]:
         _validate_collection(collection)
         indexes: list[dict[str, Any]] = []
